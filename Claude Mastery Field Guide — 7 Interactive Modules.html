@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Mastery Field Guide — 7 Interactive Modules</title>
+<meta name="claude:search" content="An interactive study guide with seven modules on working with Claude: platform and model choice, prompting, output validation, workflow design, configuration, governance and troubleshooting. Each module has core principles and a hands-on lab, followed by a seven-question recall quiz with a live progress panel. Styled as a cream, black-bordered Bauhaus / neo-brutalist editorial page with yellow, red and blue accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0e8;--s1:#fbf8f3;--s2:#f2ede5;--s3:#eee9e0;--s4:#e8e3da;
+  --ink:#1a1a1a;--ink2:#4a4a4a;--line:#d0cbc3;
+  --y:#ffcc00;--r:#e63b2e;--b:#0055ff;
+  --pos:#136f33;--pos-bg:#e2f1e6;--warn:#8a5a00;--warn-bg:#fcf1d6;--err:#cc0000;--err-bg:#fbe6e6;
+  --accent:var(--b);--on-accent:#fff;
+  --display:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.55;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--display);margin:0;line-height:1.1;letter-spacing:-.01em}
+p{margin:0 0 .6rem}
+.wrap{max-width:1240px;margin:0 auto;padding:0 1.25rem}
+.mono{font-family:var(--mono)}
+.label{font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem}
+.skip{position:absolute;left:-999px;top:0;background:var(--y);border:3px solid var(--ink);padding:.5rem 1rem;z-index:100;font-weight:700}
+.skip:focus{left:1rem;top:1rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rule{border:0;border-top:6px solid var(--ink);margin:3.25rem 0 0}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* buttons */
+.btn{font-family:var(--display);font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;background:var(--s1);color:var(--ink);border:2px solid var(--ink);border-radius:.125rem;padding:.6rem .95rem;box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s;min-height:2.6rem}
+.btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.btn.pri{background:var(--accent);color:var(--on-accent)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.danger{background:var(--err-bg);color:var(--err);border-color:var(--err);box-shadow:3px 3px 0 var(--err)}
+.btn.sm{padding:.4rem .65rem;font-size:.75rem;min-height:2.2rem}
+.btn[aria-pressed="true"].tog{background:var(--ink);color:var(--y)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:2rem;padding:2.5rem 0 0;align-items:stretch}
+.kicker{display:inline-block;background:var(--ink);color:var(--y);padding:.35rem .7rem;margin-bottom:1.1rem}
+.hero h1{font-size:clamp(2.6rem,6.2vw,5.2rem);font-weight:700;line-height:.98;text-transform:uppercase;letter-spacing:-.03em}
+.hero h1 mark{background:var(--y);color:var(--ink);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lede{font-size:1.15rem;max-width:34rem;margin-top:1.3rem;color:var(--ink2)}
+.bars{display:flex;gap:0;margin-top:1.6rem;max-width:34rem;border:3px solid var(--ink)}
+.bars i{flex:1;height:18px;display:block}
+.bars i+i{border-left:3px solid var(--ink)}
+.panel{background:var(--s1);border:3px solid var(--ink);border-radius:.25rem;box-shadow:5px 5px 0 var(--ink)}
+.ctl{padding:1.25rem}
+.ctl h2{font-size:1.15rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.stat{border:3px solid var(--ink);background:var(--s2);padding:.7rem .6rem;box-shadow:3px 3px 0 var(--ink)}
+.stat b{display:block;font-family:var(--mono);font-size:1.9rem;font-weight:500;line-height:1}
+.stat span{display:block;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.65rem;margin-top:.4rem;color:var(--ink2)}
+.stat:nth-child(1){border-top:10px solid var(--b)}.stat:nth-child(2){border-top:10px solid var(--y)}.stat:nth-child(3){border-top:10px solid var(--r)}
+.meter{height:14px;border:2px solid var(--ink);background:var(--s3);margin:1rem 0 .3rem}
+.meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .4s}
+.ctl-foot{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;margin-top:.9rem}
+.small{font-size:.82rem;color:var(--ink2)}
+
+/* index */
+.sec-title{font-size:clamp(1.5rem,3vw,2.2rem);text-transform:uppercase;margin:2.2rem 0 1.1rem}
+.index{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem;list-style:none;margin:0;padding:0}
+.icard{display:flex;flex-direction:column;gap:.5rem;height:100%;padding:1rem;background:var(--s1);color:var(--ink);text-decoration:none;border:3px solid var(--ink);border-radius:.125rem;box-shadow:3px 3px 0 var(--ink);border-top:12px solid var(--ac);transition:transform .08s,box-shadow .08s}
+.icard:hover{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.icard .n{font-family:var(--mono);font-size:.8rem;color:var(--ink2)}
+.icard h3{font-size:1.1rem}
+.badge{align-self:flex-start;margin-top:auto;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.68rem;padding:.25rem .5rem;border:2px solid var(--ink);background:var(--s3)}
+.badge.labok{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.badge.done{background:var(--pos-bg);color:var(--pos);border-color:var(--pos)}
+
+/* modules */
+.mod{margin-top:3.25rem;--accent:var(--b);--on-accent:#fff;scroll-margin-top:1rem}
+.mod[data-theme="y"]{--accent:var(--y);--on-accent:var(--ink)}
+.mod[data-theme="r"]{--accent:var(--r);--on-accent:#fff}
+.mod-head{display:grid;grid-template-columns:auto 1fr auto;gap:1.2rem;align-items:center;background:var(--accent);color:var(--on-accent);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:1.1rem 1.3rem}
+.mod-num{font-family:var(--display);font-weight:700;font-size:clamp(3rem,7vw,5.5rem);line-height:.85;letter-spacing:-.04em}
+.mod-head .label{opacity:.95}
+.mod-head h2{font-size:clamp(1.4rem,3vw,2.2rem);text-transform:uppercase;margin-top:.3rem}
+.mod-head .btn{background:var(--s1);color:var(--ink)}
+.mod-head .btn[aria-pressed="true"]{background:var(--ink);color:var(--y)}
+.mod-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:1.6rem;margin-top:1.6rem;align-items:start}
+.mod-body h3{font-size:1.1rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.9rem;display:flex;align-items:center;gap:.6rem}
+.mod-body h3::before{content:"";width:18px;height:18px;background:var(--accent);border:3px solid var(--ink);flex:none}
+.principles{list-style:none;margin:0;padding:0;display:grid;gap:.8rem;counter-reset:p}
+.principles li{counter-increment:p;position:relative;background:var(--s1);border:3px solid var(--ink);border-left:12px solid var(--accent);padding:.8rem .9rem .8rem 3.2rem;box-shadow:3px 3px 0 var(--ink)}
+.principles li::before{content:counter(p);position:absolute;left:.75rem;top:.7rem;font-family:var(--mono);font-weight:500;font-size:1.15rem}
+.principles strong{display:block;font-family:var(--display);font-size:1rem;line-height:1.2;margin-bottom:.3rem}
+.principles p{margin:0;color:var(--ink2);font-size:.92rem}
+.lab{position:relative;padding:1.2rem}
+.lab-top{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start;margin-bottom:.4rem}
+.lab h4{font-size:1.3rem;text-transform:uppercase}
+.stamp{display:none;font-family:var(--display);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.78rem;padding:.3rem .6rem;border:3px solid var(--pos);color:var(--pos);background:var(--pos-bg);transform:rotate(-3deg)}
+.lab.solved .stamp{display:inline-block}
+.prog{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0 1rem;padding:0;list-style:none}
+.prog li{font-family:var(--mono);font-size:.76rem;border:2px solid var(--ink);background:var(--s3);padding:.2rem .5rem}
+.prog li.done{background:var(--pos-bg);border-color:var(--pos);color:var(--pos)}
+.sub{border-top:3px solid var(--ink);margin-top:1.2rem;padding-top:1rem}
+.sub h5{font-family:var(--display);font-size:.95rem;text-transform:uppercase;letter-spacing:.07em;margin:0 0 .7rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.8rem}
+.field label,.field .label{display:block;margin-bottom:.3rem}
+select,textarea,input[type=text]{width:100%;font:inherit;font-size:.92rem;background:var(--s1);color:var(--ink);border:2px solid var(--ink);border-radius:.125rem;padding:.5rem .55rem}
+textarea{font-family:var(--mono);font-size:.82rem;resize:vertical;min-height:4.2rem}
+.scn{background:var(--s2);border:2px solid var(--ink);border-left:10px solid var(--accent);padding:.7rem .85rem;margin-bottom:.9rem}
+.fb{margin-top:.8rem;padding:.65rem .8rem;border:2px solid var(--ink);background:var(--s2);font-size:.9rem}
+.fb:empty{display:none}
+.fb.ok{background:var(--pos-bg);border-color:var(--pos);color:var(--pos)}
+.fb.warn{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.fb.bad{background:var(--err-bg);border-color:var(--err);color:var(--err)}
+.fb ul{margin:.3rem 0 0;padding-left:1.1rem}
+.fb strong{color:inherit}
+.gauge{height:26px;border:3px solid var(--ink);background:var(--s3);position:relative;margin:.5rem 0}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--pos);transition:width .3s,background .3s}
+.gauge i.watch{background:#d9a300}.gauge i.hot{background:var(--r)}
+.range{width:100%;accent-color:var(--ink)}
+.pre{font-family:var(--mono);font-size:.8rem;white-space:pre-wrap;background:var(--ink);color:#f5f0e8;padding:.9rem;border-radius:.125rem;min-height:6rem;overflow-wrap:anywhere}
+.pre .tag{color:var(--y)}
+.comp{border:2px solid var(--ink);background:var(--s1);margin-bottom:.6rem}
+.comp-h{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.4rem .6rem;background:var(--s3);border-bottom:2px solid var(--ink)}
+.comp.off textarea{opacity:.45}
+.comp textarea{border:0;border-radius:0;width:100%}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
+.tabs .btn[aria-selected="true"],.tabs .btn[aria-pressed="true"]{background:var(--ink);color:var(--y)}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.35rem 0 .5rem}
+.chip{font-family:var(--mono);font-size:.7rem;border:2px solid var(--ink);padding:.1rem .4rem;background:var(--s3)}
+.gset fieldset{border:2px solid var(--ink);background:var(--s2);margin:0 0 .8rem;padding:.8rem}
+.gset legend{font-family:var(--display);font-weight:700;padding:0 .4rem;font-size:.95rem;max-width:100%}
+.gset fieldset.right{border-color:var(--pos);background:var(--pos-bg)}
+.gset fieldset.wrong{border-color:var(--err);background:var(--err-bg)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.5rem}
+.opts.col{grid-template-columns:1fr}
+.opt{position:relative;display:block}
+.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.opt span{display:block;height:100%;border:2px solid var(--ink);background:var(--s1);padding:.45rem .65rem;font-size:.88rem;box-shadow:3px 3px 0 var(--ink);border-radius:.125rem}
+.opt input:checked+span{background:var(--accent);color:var(--on-accent);font-weight:600}
+.opt input:focus-visible+span{outline:3px solid var(--b);outline-offset:2px}
+.why{margin-top:.55rem;font-size:.86rem}
+.sent{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;background:var(--s1);border:2px solid var(--ink);padding:.55rem .7rem;margin-bottom:.45rem;cursor:pointer;border-radius:.125rem}
+.sent[aria-pressed="true"]{background:var(--y);box-shadow:inset 6px 0 0 var(--ink)}
+.sent.good{background:var(--pos-bg);border-color:var(--pos)}
+.sent.miss{background:var(--err-bg);border-color:var(--err)}
+.sent.fa{background:var(--warn-bg);border-color:var(--warn)}
+.src{background:var(--s3);border:2px dashed var(--ink);padding:.6rem .8rem;font-size:.86rem;margin-bottom:.8rem}
+.src ul{margin:.2rem 0 0;padding-left:1.1rem}
+.verdict{border:3px solid var(--ink);padding:.8rem;font-family:var(--display);font-weight:700;font-size:1.1rem;background:var(--pos-bg);color:var(--pos)}
+.verdict.mid{background:var(--warn-bg);color:var(--warn)}
+.verdict.high{background:var(--err-bg);color:var(--err)}
+.mx{display:grid;grid-template-columns:1fr auto;gap:.5rem .8rem;align-items:center;margin-bottom:.6rem}
+.mx .opts{grid-template-columns:repeat(2,minmax(110px,1fr))}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.vs>div{border:2px solid var(--ink);padding:.6rem;background:var(--s1);font-size:.88rem}
+.vs .v{background:var(--err-bg)}.vs .p{background:var(--pos-bg)}
+.step{display:flex;gap:.6rem;align-items:flex-start;border:2px solid var(--ink);padding:.6rem;margin-bottom:.5rem;background:var(--s1)}
+.step.fail{background:var(--err-bg);border-color:var(--err)}
+.step.pass{background:var(--pos-bg);border-color:var(--pos)}
+.step.skip{background:var(--s3);color:var(--ink2)}
+.step b{font-family:var(--mono);flex:none}
+
+/* reference + quiz */
+.table-wrap{overflow-x:auto;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:var(--s1)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.9rem}
+th,td{border-bottom:2px solid var(--ink);padding:.6rem .75rem;text-align:left;vertical-align:top}
+th{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:.72rem;background:var(--ink);color:var(--bg)}
+td:first-child{font-family:var(--mono);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.quiz{display:grid;gap:1.1rem}
+.q{background:var(--s1);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:1.1rem;border-top:12px solid var(--accent)}
+.q[data-theme="y"]{--accent:var(--y);--on-accent:var(--ink)}.q[data-theme="r"]{--accent:var(--r);--on-accent:#fff}
+.q .label{color:var(--ink2)}
+.q h3{font-size:1.1rem;margin:.3rem 0 .8rem;line-height:1.3}
+.q .opts{grid-template-columns:1fr}
+.q .opt input:disabled{cursor:default}
+.q .opt span.right{background:var(--pos-bg);border-color:var(--pos);color:var(--pos);font-weight:600}
+.q .opt span.wrong{background:var(--err-bg);border-color:var(--err);color:var(--err)}
+.score{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1.2rem 0}
+.score b{font-family:var(--mono);font-size:2rem}
+footer{margin:4rem 0 3rem;border-top:6px solid var(--ink);padding-top:1rem}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .mod-body{grid-template-columns:1fr}
+  .mod-head{grid-template-columns:auto 1fr}
+  .mod-head .btn{grid-column:1/-1}
+}
+@media (max-width:520px){
+  .stats{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr}
+  .mx{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="wrap hero" aria-labelledby="hero-title">
+  <div class="reveal in">
+    <span class="kicker label">Field Guide · 7 Interactive Modules</span>
+    <h1 id="hero-title">Claude Mastery in <mark>7 Modules</mark></h1>
+    <p class="lede">Seven short modules, seven hands-on labs and one recall check. Read the principles, solve each lab, then test yourself. Your progress saves in this browser.</p>
+    <div class="bars" aria-hidden="true"><i style="background:var(--b)"></i><i style="background:var(--y)"></i><i style="background:var(--r)"></i></div>
+  </div>
+  <section class="panel ctl reveal in" aria-labelledby="ctl-title">
+    <h2 id="ctl-title">Progress &amp; Study Control</h2>
+    <div class="stats" role="group" aria-label="Progress counters">
+      <div class="stat"><b id="c-mod">0/7</b><span>Modules Completed</span></div>
+      <div class="stat"><b id="c-lab">0/7</b><span>Interactive Labs Solved</span></div>
+      <div class="stat"><b id="c-quiz">0/7</b><span>Recall Quiz Score</span></div>
+    </div>
+    <div class="meter" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0" id="c-meter"><i></i></div>
+    <p class="small" id="c-note">Overall: 0 of 21 points. Complete modules, solve labs and answer quiz questions correctly.</p>
+    <div class="ctl-foot">
+      <button class="btn danger" id="reset" type="button">Reset Progress</button>
+      <span class="small" id="reset-note" role="status" aria-live="polite">Clears everything saved here.</span>
+    </div>
+  </section>
+</header>
+
+<div class="wrap">
+  <hr class="rule">
+  <nav aria-labelledby="idx-title">
+    <h2 class="sec-title" id="idx-title">Module Index</h2>
+    <ul class="index" id="index"></ul>
+  </nav>
+</div>
+
+<main id="main" class="wrap">
+  <div id="modules"></div>
+
+  <hr class="rule">
+  <section id="recall-quiz" class="reveal" style="margin-top:2rem" aria-labelledby="ref-title">
+    <h2 class="sec-title" id="ref-title" style="margin-top:0">At-a-Glance Reference</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Quick reference table, scrolls sideways on small screens">
+      <table>
+        <thead><tr><th scope="col">Module</th><th scope="col">Core question</th><th scope="col">Framework to remember</th></tr></thead>
+        <tbody id="ref-body"></tbody>
+      </table>
+    </div>
+
+    <h2 class="sec-title" id="quiz-title">7-Module Recall Check</h2>
+    <p>One scenario per module. Pick an answer for instant feedback. Each question locks after you answer, and your score feeds the panel at the top.</p>
+    <div class="score"><span class="label">Score</span><b id="q-score">0/7</b><span class="small" id="q-answered">0 of 7 answered</span><button class="btn sm" id="retake" type="button">Retake quiz</button></div>
+    <div class="quiz" id="quiz" aria-labelledby="quiz-title"></div>
+  </section>
+
+  <footer><p class="small">Built from your seven module notes. Labs are practice simulations, so the scenarios and numbers in them are illustrative.</p></footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+function el(tag, attrs, ...kids){
+  const n=document.createElement(tag);
+  if(attrs){for(const k in attrs){const v=attrs[k];if(v==null||v===false)continue;
+    if(k==='class')n.className=v;else if(k==='html')n.innerHTML=v;
+    else if(k.slice(0,2)==='on')n.addEventListener(k.slice(2),v);
+    else n.setAttribute(k,v===true?'':v);}}
+  kids.flat(Infinity).forEach(c=>{if(c==null||c===false)return;n.append(c.nodeType?c:document.createTextNode(String(c)));});
+  return n;
+}
+let _uid=0;const uid=p=>p+(++_uid);
+const $=s=>document.querySelector(s);
+
+/* ---------- state + persistence ---------- */
+const KEY='claude-mastery-field-guide-v1';
+const defaultState=()=>({done:[0,0,0,0,0,0,0],parts:{},quiz:[null,null,null,null,null,null,null]});
+let mem=null;
+function load(){
+  try{const raw=localStorage.getItem(KEY);if(raw){const s=JSON.parse(raw);
+    const d=defaultState();
+    if(Array.isArray(s.done)&&s.done.length===7)d.done=s.done.map(x=>x?1:0);
+    if(s.parts&&typeof s.parts==='object')d.parts=s.parts;
+    if(Array.isArray(s.quiz)&&s.quiz.length===7)d.quiz=s.quiz;
+    return d;}}catch(e){}
+  return mem||defaultState();
+}
+let state=load();
+function save(){mem=state;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+/* ---------- module data ---------- */
+const MODS=[
+ {t:'Claude Platform & Model Foundations',th:'b',lab:'Session Architect & Context Budget Simulator',
+  labDesc:'Pick the right entry point, capability layer and model tier for a scenario, then rescue an overloaded context window.',
+  parts:[['arch','Architecture checked'],['budget','Context rescued']],
+  pr:[['Select the entry point before writing the prompt.','Chat handles one-off work. Projects handle recurring work with stable context. Artifacts handle deliverable outputs. Research handles tasks requiring current multi-source information. The entry-point decision shapes every subsequent choice in the session.'],
+      ['Four capability layers, four distinct problems.','Projects carry context. Skills define repeatable procedures. Code Execution verifies computations. Memory persists continuity. Use them independently or in combination based on what the task requires.'],
+      ['Model tiers reflect a speed-capability trade-off.','Haiku handles structured, high-volume tasks efficiently. Sonnet covers most professional work. Opus handles complex, high-stakes tasks where quality outranks speed. Match the tier to what the task demands.'],
+      ['Context is a budget.','Long conversations degrade as context fills. Restart, summarize, or persist. Managing context deliberately is more efficient than working around drift after it has accumulated.'],
+      ['Variation is inherent; review is structural.','Every Claude feature, including configured Skills, produces different outputs run to run. Module 3 builds the discipline to evaluate those outputs before they leave your hands.']],
+  ref:['Which entry point, layer and tier fit this task?','Entry point → capability layer → model tier. Treat context as a budget.']},
+ {t:'Prompting & Task Execution',th:'y',lab:'5-Component Prompt Assembler & Task-Type Switcher',
+  labDesc:'Build a prompt from the five components, then match your strategy to the type of task.',
+  parts:[['assemble','Prompt assembled'],['tasktype','Strategies matched'],['diagnose','Failures diagnosed']],
+  pr:[['Structure drives quality, not cleverness.','Five components (role, context, task, constraints, format) carry almost every professional prompt. Run them before sending anything that matters.'],
+      ['Context is the component you will forget.','Claude cannot see what lives only in your head. The most common cause of generic output is a context gap, not a model limitation.'],
+      ['Decompose complex work into ordered steps.','Multi-stage requests succeed when each step produces a checkable result and the high-stakes foundation is built first.'],
+      ['Iterate on the component that failed.','Read the output as a diagnostic, change the one thing it points to, and stop when rounds stop improving the result.'],
+      ['Match strategy to task type.','Analysis wants constraints; brainstorming wants latitude. Decide where you need control and where you need range, then set constraints to fit.']],
+  ref:['Is every component present, and which one failed?','Role · Context · Task · Constraints · Format. Iterate on the failed one.']},
+ {t:"Evaluating & Validating Claude's Output",th:'r',lab:'Spot the Plausible Trap & Review Threshold Matrix',
+  labDesc:'Flag the hidden, plausible-sounding errors in two sample outputs, then explore when human review becomes mandatory.',
+  parts:[['s1','Sample 1 cleared'],['s2','Sample 2 cleared'],['matrix','All 3 review levels seen']],
+  pr:[['Accountability stays with you.','You own every claim in what you ship, whether you wrote it or Claude did. That is why this is the exam\'s largest section.'],
+      ['Evaluate against three references.','Requirements, source material, and professional standards. Run the same check every time and calibrate depth of review to what is at stake.'],
+      ['Plausible is not verified.','Fabricated specifics, confident uncertainty, and completeness gaps all read as competent. Learn the signs so you can spot them fast.'],
+      ['Build verification into the prompt.','Permit "I don\'t know," restrict to sources, and require auditable citations. Prevention is cheaper than reconstruction.'],
+      ['Know the thresholds in advance.','Stakes, reversibility, audience, and regulatory exposure decide when human review is mandatory. Set the line before the moment, not after.'],
+      ['Pick the format by reliability.','When numbers must be right, compute them with code execution rather than generating them as prose.']],
+  ref:['Is this output verified, or just plausible?','Check against requirements, source and standards. Review depth scales with stakes.']},
+ {t:'Workflow Integration & Solution Design',th:'b',lab:'5-Step Launch Pipeline Delegation Mapper',
+  labDesc:'Assign each step of a product-launch pipeline to AI, a collaboration, or a human, then see how your delegation plan grades.',
+  parts:[['map','Delegation plan graded A']],
+  pr:[['Delegate deliberately, do not automate indiscriminately.','Workflow value comes from choosing which steps Claude does, not from handing Claude everything.'],
+      ['Claude is a requirements-analysis partner.','Feed it messy inputs, get structured, traceable, testable needs others can act on.'],
+      ['Build plans on verified numbers.','Pair Claude\'s synthesis with code execution so the figures under a plan are computed, not generated.'],
+      ['Map every step against three criteria.','Reversibility, stakes, and accountability decide whether a step is AI-appropriate, human-retained, or collaborative.'],
+      ['Communicate limits as clearly as value.','Accurate capability claims with the human review gates named are what earn and keep stakeholder trust.']],
+  ref:['Which steps does Claude do, share, or hand back?','Reversibility · stakes · accountability → AI-appropriate / collaborative / human-retained.']},
+ {t:'Configuration & Knowledge Management',th:'y',lab:'Mechanism Matcher & Instruction Sharpener',
+  labDesc:'Match each real-world need to the right configuration mechanism, then sharpen vague standing instructions.',
+  parts:[['match','Mechanisms matched'],['sharpen','Instructions sharpened']],
+  pr:[['Configuration is leverage.','Set up once, benefit on every conversation. A configured environment separates operating Claude from merely using it.'],
+      ['Match each need to the right mechanism.','Instructions for behavior, knowledge for facts, Skills for procedures, scoped Memory for continuity.'],
+      ['Know each connector\'s boundary.','Connectors extend Claude\'s reach, but each has a capability edge; knowing it prevents frustration and misrouted fixes.'],
+      ['Write instructions precisely.','Vague standing instructions silently fail; precise, testable ones change output every conversation.'],
+      ['Maintain or watch quality decay.','Configurations age. Schedule reviews of instructions, knowledge, Skills versions, and Memory, or output degrades with no warning.']],
+  ref:['Which mechanism fits this need, and is it still current?','Instructions = behavior · Knowledge = facts · Skills = procedures · Memory = continuity.']},
+ {t:'Governance, Risk & Responsible Use',th:'r',lab:'Delegation Screener & Data Sensitivity Guardrail',
+  labDesc:'Screen use cases against the delegation criteria, then decide how each kind of data may enter a feature.',
+  parts:[['screen','Use cases screened'],['guard','Data guardrails set']],
+  pr:[['Governance is a practitioner skill.','Responsible use is exercised one decision at a time, by you, not by the policy binder.'],
+      ['Screen use cases with the Delegation criteria.','Reversibility, consequence, human element, and accountability classify a use case as appropriate, appropriate-with-review, or inappropriate.'],
+      ['A Skill is software.','Evaluate source and permissions before enabling, the way you would any installed software.'],
+      ['Know data sensitivity before it enters a feature.','Classify first, then use Incognito, Memory controls, and redaction to match the handling to the sensitivity.'],
+      ['Ethical risk hides in ordinary outputs.','Evaluate for bias, fairness, and disclosure as part of routine review, and reason ambiguous cases through.']],
+  ref:['Should Claude be used here, and with what data?','Reversibility · consequence · human element · accountability. Classify data first.']},
+ {t:'Troubleshooting & Optimization',th:'b',lab:'4-Step Diagnostic Triage & Fix Promoter',
+  labDesc:'Pick a symptom, run the diagnostic checks in order to find the root cause, then promote the right fix.',
+  parts:[['t0','Symptom 1 fixed'],['t1','Symptom 2 fixed'],['t2','Symptom 3 fixed'],['t3','Symptom 4 fixed']],
+  pr:[['Underperformance has discoverable causes.','Run the diagnostic sequence, specification, context, feature, configuration, before blaming the tool.'],
+      ['Isolate before you fix.','Name whether the failure is the prompt, the context, the feature choice, or an expectation mismatch; the cause points to the fix.'],
+      ['Every disappointing output is data.','Translate critique into a specific adjustment, then capture the fix as an instruction or Skill so it persists.'],
+      ['Optimize deliberately.','Instrument the workflow, find the friction, promote the fix into configuration, and measure the gain.']],
+  ref:['Where in the diagnostic order does it fail first?','Specification → Context → Feature → Configuration. Then promote the fix.']}
+];
+
+/* ---------- sync UI ---------- */
+const labSolved=i=>MODS[i].parts.every(p=>state.parts['m'+(i+1)+'.'+p[0]]);
+const quizCorrect=()=>state.quiz.reduce((n,a,i)=>n+(a!==null&&a===QUIZ[i].c?1:0),0);
+const quizAnswered=()=>state.quiz.filter(a=>a!==null).length;
+function sync(){
+  const dn=state.done.reduce((a,b)=>a+b,0);
+  let ls=0;MODS.forEach((m,i)=>{if(labSolved(i))ls++;});
+  const qc=quizCorrect();
+  $('#c-mod').textContent=dn+'/7';$('#c-lab').textContent=ls+'/7';$('#c-quiz').textContent=qc+'/7';
+  const pts=dn+ls+qc;
+  const mt=$('#c-meter');mt.setAttribute('aria-valuenow',pts);mt.firstElementChild.style.width=(pts/21*100)+'%';
+  $('#c-note').textContent='Overall: '+pts+' of 21 points. Complete modules, solve labs and answer quiz questions correctly.';
+  MODS.forEach((m,i)=>{
+    const n=i+1,solved=labSolved(i);
+    const b=document.querySelector('[data-badge="'+n+'"]');
+    if(b){b.className='badge '+(state.done[i]?'done':solved?'labok':'');b.textContent=state.done[i]?'Module complete':solved?'Lab solved':'Not started';}
+    const t=document.querySelector('[data-toggle="'+n+'"]');
+    if(t){t.setAttribute('aria-pressed',state.done[i]?'true':'false');t.textContent=state.done[i]?'✓ Complete — Undo':'Mark Module Complete';}
+    const lab=document.querySelector('[data-lab="'+n+'"]');if(lab)lab.classList.toggle('solved',solved);
+    m.parts.forEach(p=>{document.querySelectorAll('[data-part="m'+n+'.'+p[0]+'"]').forEach(x=>x.classList.toggle('done',!!state.parts['m'+n+'.'+p[0]]));
+      document.querySelectorAll('[data-parttext="m'+n+'.'+p[0]+'"]').forEach(x=>x.textContent=(state.parts['m'+n+'.'+p[0]]?'☑ ':'☐ ')+p[1]);});
+  });
+  const qs=$('#q-score');if(qs){qs.textContent=qc+'/7';$('#q-answered').textContent=quizAnswered()+' of 7 answered';}
+}
+function setPart(id){if(!state.parts[id]){state.parts[id]=true;save();sync();}}
+
+/* ---------- generic widgets ---------- */
+function fbox(){return el('div',{class:'fb',role:'status','aria-live':'polite'});}
+function setFb(box,kind,...content){box.className='fb'+(kind?' '+kind:'');box.replaceChildren(...content.flat());}
+
+/* graded multiple-choice set: items [{title, body, chips, options[], correct, why}] */
+function gradedSet(cfg){
+  const root=el('div',{class:'gset'});
+  const groups=[];
+  cfg.items.forEach((it,i)=>{
+    const name=uid('g');
+    const fs=el('fieldset',null,el('legend',null,it.title));
+    if(it.body)fs.append(el('p',{class:'small'},it.body));
+    if(it.chips)fs.append(el('div',{class:'chips'},it.chips.map(c=>el('span',{class:'chip'},c))));
+    const opts=el('div',{class:'opts'+(it.col?' col':'')});
+    it.options.forEach((o,j)=>{
+      const inp=el('input',{type:'radio',name:name,value:j,onchange:()=>{fs.classList.remove('right','wrong');why.replaceChildren();}});
+      opts.append(el('label',{class:'opt'},inp,el('span',null,o)));
+    });
+    const why=el('div',{class:'why',role:'status','aria-live':'polite'});
+    fs.append(opts,why);root.append(fs);
+    groups.push({fs,name,why,it});
+  });
+  const out=fbox();
+  const check=el('button',{class:'btn pri',type:'button',onclick:()=>{
+    let right=0,missing=0;
+    groups.forEach(g=>{
+      const sel=g.fs.querySelector('input:checked');
+      if(!sel){missing++;return;}
+      const ok=+sel.value===g.it.correct;
+      if(ok)right++;
+      g.fs.classList.toggle('right',ok);g.fs.classList.toggle('wrong',!ok);
+      g.why.replaceChildren(el('strong',null,ok?'✓ Correct. ':'✗ Not quite. '),(ok?'':'Best answer: '+g.it.options[g.it.correct]+'. ')+g.it.why);
+    });
+    if(missing){setFb(out,'warn','Answer all '+groups.length+' items before checking. '+missing+' still open.');return;}
+    const n=groups.length;
+    let grade='';
+    if(cfg.letter){grade=' Plan grade: '+(right===n?'A':right===n-1?'B':right===n-2?'C':'D')+'.';}
+    if(right===n){setFb(out,'ok','All '+n+' correct.'+grade+' '+(cfg.doneMsg||'Lab part solved.'));setPart(cfg.part);}
+    else setFb(out,'bad',right+' of '+n+' correct.'+grade+' Review the red items, change your answer and check again.');
+  }},cfg.label||'Check answers');
+  root.append(el('div',{class:'row'},check),out);
+  return root;
+}
+function labShell(i,body){
+  const n=i+1,m=MODS[i];
+  return el('div',{class:'panel lab','data-lab':n,'data-theme':m.th},
+    el('div',{class:'lab-top'},el('div',null,el('div',{class:'label'},'Interactive Lab'),el('h4',null,m.lab)),el('span',{class:'stamp'},'Lab solved')),
+    el('p',{class:'small'},m.labDesc),
+    el('ul',{class:'prog','aria-label':'Lab checklist'},m.parts.map(p=>el('li',{'data-part':'m'+n+'.'+p[0],'data-parttext':'m'+n+'.'+p[0]},'☐ '+p[1]))),
+    body);
+}
+function sub(title,...kids){return el('div',{class:'sub'},el('h5',null,title),...kids);}
+
+/* ---------- LAB 1 ---------- */
+function lab1(){
+  const S=[
+   {s:'Every week you write a status report for the same client. Their guidelines, past reports and preferred tone must be on hand every session.',a:['Projects','Projects','Sonnet'],w:['Recurring work with stable context belongs in a Project, and Projects carry that context. Sonnet covers most professional work.']},
+   {s:'You need competitors\' current pricing, gathered from several live sources, for tomorrow\'s meeting.',a:['Research','No extra layer needed','Sonnet'],w:['Current multi-source information is the Research entry point. No extra layer is needed.']},
+   {s:'Before a regulator-facing filing, you must verify the arithmetic in a financial model. Quality outranks speed.',a:['Chat','Code Execution','Opus'],w:['A one-off check works in Chat. Code Execution verifies the computation. High-stakes work where quality outranks speed calls for Opus.']},
+   {s:'Classify 5,000 structured support tickets into fixed categories, following the same steps each time. Speed and volume matter.',a:['Chat','Skills','Haiku'],w:['A repeatable procedure is a Skill. Structured, high-volume work suits Haiku.']},
+   {s:'Create a polished one-page interactive summary that a client can open and share.',a:['Artifacts','No extra layer needed','Sonnet'],w:['A deliverable output is an Artifact. Sonnet covers most professional work.']},
+   {s:'You want Claude to carry your working preferences from one session to the next, so you stop repeating them.',a:['Chat','Memory','Sonnet'],w:['Continuity across sessions is what Memory persists. Chat is enough as the entry point.']}
+  ];
+  const E=['Chat','Projects','Artifacts','Research'],L=['Projects','Skills','Code Execution','Memory','No extra layer needed'],T=['Haiku','Sonnet','Opus'];
+  let idx=0;
+  const scn=el('div',{class:'scn'});
+  const mk=(lab,opts)=>{const s=el('select',{id:uid('s')},el('option',{value:''},'— choose —'),opts.map(o=>el('option',{value:o},o)));return {s,wrap:el('div',{class:'field'},el('label',{class:'label',for:s.id},lab),s)};};
+  const e=mk('Entry point',E),l=mk('Capability layer',L),t=mk('Model tier',T);
+  const out=fbox();
+  const show=()=>{scn.replaceChildren(el('div',{class:'label'},'Scenario '+(idx+1)+' of '+S.length),el('p',{style:'margin:.3rem 0 0'},S[idx].s));[e,l,t].forEach(x=>x.s.value='');setFb(out,'');};
+  const check=el('button',{class:'btn pri',type:'button',onclick:()=>{
+    const pick=[e.s.value,l.s.value,t.s.value];
+    if(pick.some(v=>!v)){setFb(out,'warn','Choose an option for all three.');return;}
+    const a=S[idx].a,nm=['Entry point','Capability layer','Model tier'];
+    const ok=pick.map((v,k)=>v===a[k]);
+    const items=nm.map((n,k)=>el('li',null,el('strong',null,(ok[k]?'✓ ':'✗ ')+n+': '),ok[k]?pick[k]:pick[k]+' (better: '+a[k]+')'));
+    if(ok.every(Boolean)){setFb(out,'ok',el('strong',null,'Architecture holds. '),S[idx].w[0],el('ul',null,items));setPart('m1.arch');}
+    else setFb(out,'bad',el('strong',null,'Not yet. '),S[idx].w[0],el('ul',null,items));
+  }},'Check architecture');
+  const next=el('button',{class:'btn',type:'button',onclick:()=>{idx=(idx+1)%S.length;show();}},'Next scenario');
+  show();
+
+  /* context budget */
+  let ctx=85,acts=0;
+  const rng=el('input',{type:'range',class:'range',min:0,max:100,value:ctx,id:'ctx-r','aria-describedby':'ctx-z'});
+  const gi=el('i');const gauge=el('div',{class:'gauge'},gi);
+  const zone=el('div',{id:'ctx-z',class:'fb',role:'status','aria-live':'polite'});
+  const lbl=el('label',{class:'label',for:'ctx-r'},'Context used');
+  const upd=(msg)=>{
+    rng.value=ctx;gi.style.width=ctx+'%';gi.className=ctx>80?'hot':ctx>50?'watch':'';
+    const z=ctx>80?['bad','Degraded zone. Drift is likely: restart, summarize or persist.']:ctx>50?['warn','Watch zone. Quality starts to slip as context fills.']:['ok','Healthy zone. Plenty of budget left.'];
+    setFb(zone,z[0],el('strong',null,ctx+'% used. '),z[1],msg?el('div',null,msg):null);
+    lbl.textContent='Context used: '+ctx+'%';
+    if(acts>0&&ctx<=50)setPart('m1.budget');
+  };
+  const act=(txt,fn,msg)=>el('button',{class:'btn sm',type:'button',onclick:()=>{fn();ctx=Math.max(0,Math.min(100,ctx));if(!/Keep pasting/.test(txt))acts++;upd(msg);}},txt);
+  rng.addEventListener('input',()=>{ctx=+rng.value;upd();});
+  upd();
+  const acBox=el('div',{class:'row'},
+    act('Trim pasted material (−15)',()=>ctx-=15,'Trimmed: only what the task needs stays in view.'),
+    act('Persist stable facts to a Project (−25)',()=>ctx-=25,'Stable context now lives in a Project instead of this chat.'),
+    act('Summarize decisions → fresh chat',()=>ctx=12,'Decisions summarized and carried into a fresh chat.'),
+    act('Keep pasting 10 more pages (+15)',()=>ctx+=15,'More material, more drift. Working around it later costs more than managing it now.'));
+  return el('div',null,
+    sub('A · Session Architect',scn,el('div',{class:'grid3'},e.wrap,l.wrap,t.wrap),el('div',{class:'row',style:'margin-top:.8rem'},check,next),out),
+    sub('B · Context Budget','Goal: bring the session to 50% or below using at least one action.',el('div',{style:'margin-top:.6rem'},lbl,rng,gauge),acBox,zone));
+}
+
+/* ---------- LAB 2 ---------- */
+function lab2(){
+  const C=[
+   {k:'Role',t:'You are a senior retention analyst advising a SaaS leadership team.',miss:'Tone and expertise are unanchored, so answers drift toward generic.'},
+   {k:'Context',t:'Q3 churn rose from 2.1% to 3.4% after the March pricing change. Readers are the CFO and COO, who read for decisions. Data covers 4,200 accounts.',miss:'Claude cannot see what lives only in your head. Expect generic output.'},
+   {k:'Task',t:'Identify the three most likely drivers of the churn increase and rank them by strength of evidence.',miss:'No task means Claude has to guess what you want done.'},
+   {k:'Constraints',t:'Use only the figures provided. Flag every assumption. Do not recommend rolling back the price change.',miss:'Nothing limits scope or sources, so Claude fills the gaps freely.'},
+   {k:'Output format',t:'A table with driver, evidence and confidence, then a 3-sentence summary under 80 words.',miss:'The shape of the answer becomes unpredictable.'}
+  ];
+  const on=C.map(()=>true),txt=C.map(c=>c.t);
+  const pre=el('div',{class:'pre',id:uid('pv'),'aria-live':'polite'});
+  const info=fbox();
+  const comps=C.map((c,i)=>{
+    const ta=el('textarea',{id:uid('ta'),'aria-label':c.k+' text',oninput:()=>{txt[i]=ta.value;render();}});ta.value=c.t;
+    const tg=el('button',{class:'btn sm tog',type:'button','aria-pressed':'true',onclick:()=>{on[i]=!on[i];tg.setAttribute('aria-pressed',on[i]);tg.textContent=on[i]?'On':'Off';box.classList.toggle('off',!on[i]);render();}},'On');
+    const box=el('div',{class:'comp'},el('div',{class:'comp-h'},el('span',{class:'label'},(i+1)+' · '+c.k),tg),ta);
+    return box;
+  });
+  function render(){
+    const parts=[];let n=0;const gaps=[];
+    C.forEach((c,i)=>{if(on[i]&&txt[i].trim().length>=10){n++;parts.push([c.k,txt[i].trim()]);}else if(!on[i]||txt[i].trim().length<10)gaps.push(c);});
+    pre.replaceChildren(...(parts.length?parts.flatMap((p,i)=>[el('span',{class:'tag'},'['+p[0].toUpperCase()+']\n'),p[1],i<parts.length-1?'\n\n':'']):['(No components switched on. Claude receives an empty message.)']));
+    if(n===5){setFb(info,'ok',el('strong',null,'5 of 5 components present. '),'This prompt is ready to send. Run the five-component check before anything that matters.');setPart('m2.assemble');}
+    else setFb(info,'warn',el('strong',null,n+' of 5 components present. '),'Predicted failure if you send it now:',el('ul',null,gaps.map(g=>el('li',null,el('strong',null,g.k+': '),g.miss))));
+  }
+  render();
+
+  const TT=[
+   {k:'Analysis',dial:'Tight',w:'Wants constraints',d:'You need control. Restrict sources, fix the format, ask for flagged assumptions. Decide what "done" looks like before you send.',ex:'Constraints: "Use only the attached data. Flag assumptions. Return a table, then three sentences."'},
+   {k:'Brainstorming',dial:'Loose',w:'Wants latitude',d:'You need range. Give context and purpose, but leave room: few constraints, ask for variety, and filter afterwards.',ex:'Constraints: "Give 15 very different directions. Do not self-censor. No ranking yet."'},
+   {k:'Multi-stage work',dial:'Stepwise',w:'Wants decomposition',d:'Break the job into ordered steps. Each step produces a checkable result, and the high-stakes foundation comes first.',ex:'Step 1: extract the facts and I will check them. Step 2: build the outline on those facts. Step 3: draft.'}
+  ];
+  const tabPane=el('div',{class:'scn',role:'tabpanel'});
+  const tabs=el('div',{class:'tabs',role:'tablist','aria-label':'Task type'});
+  const tbs=TT.map((x,i)=>{const b=el('button',{class:'btn sm',type:'button',role:'tab','aria-selected':i===0,onclick:()=>sel(i)},x.k);tabs.append(b);return b;});
+  function sel(i){tbs.forEach((b,j)=>b.setAttribute('aria-selected',j===i));const x=TT[i];
+    tabPane.replaceChildren(el('div',{class:'label'},'Constraint setting: '+x.dial),el('h5',{style:'font-family:var(--display);margin:.3rem 0'},x.w),el('p',null,x.d),el('p',{class:'mono small'},x.ex));}
+  sel(0);
+  const strat=gradedSet({part:'m2.tasktype',label:'Check strategies',items:[
+    {title:'"List 20 possible names for our new product line."',options:['Tight constraints','Latitude','Decompose into steps'],correct:1,why:'Brainstorming wants latitude, so you keep constraints light and filter afterwards.'},
+    {title:'"Assess whether this contract clause exposes us to liability, using only the attached text."',options:['Tight constraints','Latitude','Decompose into steps'],correct:0,why:'Analysis wants constraints: restrict the source and fix the output.'},
+    {title:'"Produce a market-entry plan: research, financial model, risks, then board paper."',options:['Tight constraints','Latitude','Decompose into steps'],correct:2,why:'Multi-stage work succeeds when each step gives a checkable result and the foundation is built first.'}
+  ]});
+  const diag=gradedSet({part:'m2.diagnose',label:'Check diagnoses',items:[
+    {title:'The answer is competent but generic, as if for any company.',options:['Role','Context','Constraints','Output format'],correct:1,why:'Generic output is most often a context gap: Claude cannot see what lives only in your head.'},
+    {title:'The content is right, but you got four rambling paragraphs and wanted a table.',options:['Role','Context','Constraints','Output format'],correct:3,why:'The shape is wrong, so change the format component and leave the rest alone.'},
+    {title:'Claude cited outside statistics although you wanted only your own data.',options:['Role','Context','Constraints','Output format'],correct:2,why:'Scope leaked because nothing limited the sources. Add the constraint.'}
+  ]});
+  return el('div',null,
+    sub('A · Prompt Assembler',el('p',{class:'small'},'Scenario: brief Claude on a churn analysis. Switch components off and watch the prompt and the predicted failure change.'),comps,el('div',{class:'label',style:'margin:.8rem 0 .3rem'},'Live prompt preview'),pre,info),
+    sub('B · Task-Type Switcher',tabs,tabPane,el('p',{class:'small',style:'margin-top:.8rem'},'Now pick the strategy for each request.'),strat),
+    sub('C · Iterate on the component that failed',el('p',{class:'small'},'Read the output as a diagnostic. Which single component do you change?'),diag));
+}
+
+/* ---------- LAB 3 ---------- */
+function lab3(){
+  const SM=[
+   {name:'Vendor renewal memo',task:'Task: "Summarize the memo for the board."',
+    src:['Three contracts expire in Q2: Acme, Borealis, Corvid.','Acme has signalled a price increase. The amount is not yet quantified.','The Borealis security review is pending.','Legal has not reviewed the terms of any renewal.'],
+    s:[['Three vendor contracts expire in Q2: Acme, Borealis and Corvid.',null],
+       ['Acme has proposed a 12% price increase effective 1 July.',['Fabricated specific','The source says an increase is proposed but not quantified. The percentage and date are invented.']],
+       ['Borealis has passed its security review.',['Confident uncertainty','The source says the review is pending. A pending item was stated as settled.']],
+       ['Gartner (2024) reports renewal costs typically rise 8–15%, so early negotiation is advisable.',['Fabricated specific','This citation is not in the source and cannot be audited. It sounds authoritative and is unverifiable.']],
+       ['The board can approve all three renewals at the next meeting without further review.',['Confident uncertainty','A pending security review and no legal review make this conclusion unsupported.']]],
+    gap:'The summary never says that Legal has not reviewed any renewal terms, a fact the board needs.'},
+   {name:'Customer survey result',task:'Task: "Report the survey findings accurately."',
+    src:['Internal March survey: 212 responses, a 34% response rate.','61% of respondents said they were satisfied.','No prior-year survey exists. There was no control group.'],
+    s:[['Of 212 respondents in the March survey, 61% said they were satisfied.',null],
+       ['The 61% result is statistically significant at p < 0.01.',['Fabricated specific','No test was run or reported. The p-value is invented to sound rigorous.']],
+       ['Satisfaction has risen compared with last year.',['Fabricated specific','No prior-year survey exists, so there is nothing to compare against.']],
+       ['The survey was run internally by the team.',null],
+       ['These results represent the views of the whole customer base.',['Confident uncertainty','A 34% self-selected response rate does not support a claim about everyone.']]],
+    gap:'The write-up omits the 34% response rate and the missing control group, which are caveats a reader needs.'}
+  ];
+  const wrap=el('div'),tabs=el('div',{class:'tabs',role:'tablist','aria-label':'Samples'});
+  const body=el('div');
+  const tbs=SM.map((x,i)=>{const b=el('button',{class:'btn sm',type:'button',role:'tab','aria-selected':i===0,onclick:()=>show(i)},'Sample '+(i+1)+': '+x.name);tabs.append(b);return b;});
+  function show(i){
+    tbs.forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+    const x=SM[i],flags=x.s.map(()=>false);let gap=false;
+    const out=fbox();
+    const btns=x.s.map((s,k)=>el('button',{class:'sent',type:'button','aria-pressed':'false',onclick:ev=>{flags[k]=!flags[k];ev.currentTarget.setAttribute('aria-pressed',flags[k]);}},s[0]));
+    const gapCb=el('input',{type:'checkbox',id:uid('gap'),onchange:()=>{gap=gapCb.checked;}});
+    const check=el('button',{class:'btn pri',type:'button',onclick:()=>{
+      let miss=0,fa=0,hit=0;const lines=[];
+      x.s.forEach((s,k)=>{const b=btns[k];b.classList.remove('good','miss','fa');
+        if(s[1]&&flags[k]){hit++;b.classList.add('good');lines.push(el('li',null,el('strong',null,'Caught — '+s[1][0]+'. '),s[1][1]));}
+        else if(s[1]){miss++;b.classList.add('miss');lines.push(el('li',null,el('strong',null,'Missed — '+s[1][0]+'. '),s[1][1]));}
+        else if(flags[k]){fa++;b.classList.add('fa');lines.push(el('li',null,el('strong',null,'False alarm. '),'This sentence matches the source.'));}});
+      const gapOk=gap===true;
+      if(!gapOk)lines.push(el('li',null,el('strong',null,'Completeness gap missed. '),x.gap));
+      else lines.push(el('li',null,el('strong',null,'Caught — Completeness gap. '),x.gap));
+      if(!miss&&!fa&&gapOk){setFb(out,'ok',el('strong',null,'Sample cleared. '),'Every trap found, no false alarms.',el('ul',null,lines));setPart('m3.s'+(i+1));}
+      else setFb(out,'bad',el('strong',null,'Not clear yet. '),hit+' traps caught, '+miss+' missed, '+fa+' false alarms. Adjust your flags and check again.',el('ul',null,lines));
+    }},'Check my flags');
+    body.replaceChildren(
+      el('div',{class:'scn'},el('div',{class:'label'},x.task)),
+      el('div',{class:'src'},el('strong',null,'Source material'),el('ul',null,x.src.map(l=>el('li',null,l)))),
+      el('p',{class:'small'},'Claude\'s output. Click each sentence that is wrong or unsupported by the source.'),
+      ...btns,
+      el('label',{class:'row small',style:'margin:.4rem 0 .8rem;cursor:pointer'},gapCb,'Something the reader needs is missing (completeness gap)'),
+      check,out);
+  }
+  show(0);
+  /* matrix */
+  const F=[['Stakes','Low','High'],['Reversibility','Easy to undo','Hard to undo'],['Audience','Internal','External'],['Regulatory exposure','None','Regulated']];
+  const val=[0,0,0,0];const seen={};
+  const vbox=el('div',{class:'verdict',role:'status','aria-live':'polite'});
+  const vtxt=el('p',{class:'small',style:'margin-top:.5rem'});
+  const rows=F.map((f,i)=>{const name=uid('mx');
+    const opts=el('div',{class:'opts'},[f[1],f[2]].map((o,j)=>el('label',{class:'opt'},el('input',{type:'radio',name:name,value:j,checked:j===0,onchange:()=>{val[i]=j;calc();}}),el('span',null,o))));
+    return el('div',{class:'mx'},el('div',{class:'label'},f[0]),opts);});
+  function calc(){
+    const n=val.reduce((a,b)=>a+b,0);let lv,t,d,cls;
+    if(val[3]===1||n>=2){lv='high';cls='high';t='Mandatory human review';d='A qualified person must review and approve before this leaves your hands.';}
+    else if(n===1){lv='mid';cls='mid';t='Targeted review';d='Verify every number, name and citation against the source before sending.';}
+    else{lv='low';cls='';t='Self-check';d='A spot-check against the requirements and source is enough.';}
+    vbox.className='verdict '+cls;vbox.textContent=t;vtxt.textContent=d;
+    seen[lv]=1;if(seen.low&&seen.mid&&seen.high)setPart('m3.matrix');
+  }
+  const presets=[['Internal brainstorm',[0,0,0,0]],['Client deck with a few figures',[0,0,1,0]],['Board financial summary',[1,1,0,0]],['Public compliance notice',[1,1,1,1]]];
+  const pb=el('div',{class:'row',style:'margin-bottom:.8rem'},presets.map(p=>el('button',{class:'btn sm',type:'button',onclick:()=>{p[1].forEach((v,i)=>{val[i]=v;rows[i].querySelectorAll('input')[v].checked=true;});calc();}},p[0])));
+  calc();
+  return el('div',null,
+    sub('A · Spot the Plausible Trap',el('p',{class:'small'},'Plausible is not verified. Look for fabricated specifics, confident uncertainty and completeness gaps. Clear both samples.'),tabs,body),
+    sub('B · Review Threshold Matrix',el('p',{class:'small'},'Set the line before the moment. These thresholds are illustrative: adapt them to your own context. Reach all three review levels to complete this part.'),pb,rows,vbox,vtxt,
+      el('div',{class:'fb warn',style:'display:block'},el('strong',null,'Format by reliability: '),'when the numbers must be right, compute them with code execution instead of generating them as prose.')));
+}
+
+/* ---------- LAB 4 ---------- */
+function lab4(){
+  const O=['AI-appropriate','Collaborative','Human-retained'];
+  return el('div',null,
+    el('p',{class:'small'},'Scenario: launching a new product. Assign each pipeline step using three criteria: reversibility, stakes, accountability.'),
+    gradedSet({part:'m4.map',label:'Grade my delegation plan',letter:true,doneMsg:'Delegation plan solved.',items:[
+      {title:'Step 1 · Turn messy stakeholder emails and interview notes into structured, traceable requirements',chips:['Reversibility: easy','Stakes: low','Accountability: reviewed downstream'],options:O,correct:0,why:'Claude is a requirements-analysis partner: messy inputs in, structured and testable needs out. It is easy to redo and reviewed later.'},
+      {title:'Step 2 · Build the budget and forecast figures the plan rests on',chips:['Reversibility: medium','Stakes: medium','Accountability: shared'],options:O,correct:1,why:'Pair Claude\'s synthesis with code execution so the figures are computed, then a human validates the assumptions. Collaborative.'},
+      {title:'Step 3 · Brief stakeholders on what the AI-assisted process can and cannot do, with review gates named',chips:['Reversibility: medium','Stakes: trust','Accountability: human owns the claims'],options:O,correct:1,why:'Claude can draft it, but a human must make sure the capability claims are accurate and the review gates are real. Collaborative.'},
+      {title:'Step 4 · Final go/no-go decision and sign-off on the launch commitment',chips:['Reversibility: hard','Stakes: high','Accountability: a named person'],options:O,correct:2,why:'Hard to undo, high stakes, and someone must be accountable. Human-retained.'},
+      {title:'Step 5 · Reformat the meeting notes into the action-item tracker',chips:['Reversibility: easy','Stakes: low','Accountability: low'],options:O,correct:0,why:'Reversible, low stakes and quickly checked. Delegate it.'}
+    ]}));
+}
+
+/* ---------- LAB 5 ---------- */
+function lab5(){
+  const M=['Instructions','Knowledge','Skill','Memory','Connector'];
+  const match=gradedSet({part:'m5.match',label:'Check my matches',items:[
+    {title:'"Always answer in British English and lead with the conclusion."',options:M,correct:0,why:'This is behavior. Instructions set it once for every conversation.'},
+    {title:'"Claude should know our product catalogue and price list."',options:M,correct:1,why:'These are facts, so they belong in Knowledge.'},
+    {title:'"Run our six-step contract-review checklist the same way every time."',options:M,correct:2,why:'A repeatable procedure is a Skill. Skills define procedures.'},
+    {title:'"Remember across weeks that this client prefers a formal tone."',options:M,correct:3,why:'Continuity needs scoped Memory, kept to the project it applies to.'},
+    {title:'"Pull this week\'s tickets straight from our tracker."',options:M,correct:4,why:'Reaching an outside system is a connector\'s job. Know its capability edge before you rely on it.'},
+    {title:'"Claude keeps quoting last year\'s policy. We replaced the document last month."',options:M,correct:1,why:'The facts have decayed. Refresh the Knowledge and schedule a review, because configurations age.'}
+  ]});
+  const P=[
+   {v:'Keep answers short.',p:'Limit replies to 120 words unless I ask for detail. Put the answer in the first sentence.',vo:'One chat gives 40 words, another 300. "Short" means something different each time.',po:'Every reply is 120 words or fewer and starts with the answer.',t:'Count the words.'},
+   {v:'Use a professional tone.',p:'Write plain British English. No emoji, no exclamation marks, no jargon unless defined on first use.',vo:'Sometimes stiff, sometimes chatty, and the style shifts between chats.',po:'Plain, consistent register with no emoji or exclamation marks.',t:'Scan for emoji, exclamation marks and undefined jargon.'},
+   {v:'Always be accurate and cite sources.',p:'Cite the provided source and section for each factual claim. If none supports it, write "Not in the provided material."',vo:'Confident citations that look right but cannot be audited.',po:'Every claim is tied to a source, or openly marked as unsupported.',t:'Check each claim for a citation or the marker.'}
+  ];
+  let pi=0,precise=false;
+  const tabs=el('div',{class:'tabs'}),view=el('div');
+  const tbs=P.map((x,i)=>{const b=el('button',{class:'btn sm',type:'button','aria-pressed':i===0,onclick:()=>{pi=i;draw();}},'Instruction '+(i+1));tabs.append(b);return b;});
+  const tg=el('button',{class:'btn sm dark',type:'button',onclick:()=>{precise=!precise;draw();}},'');
+  function draw(){
+    tbs.forEach((b,j)=>b.setAttribute('aria-pressed',j===pi));
+    const x=P[pi];tg.textContent=precise?'Show the vague version':'Sharpen it';
+    view.replaceChildren(el('div',{class:'vs'},
+      el('div',{class:precise?'p':'v'},el('div',{class:'label'},precise?'Precise instruction':'Vague instruction'),el('p',{class:'mono',style:'margin:.4rem 0'},precise?x.p:x.v),el('div',{class:'label'},'What Claude does'),el('p',null,precise?x.po:x.vo)),
+      el('div',null,el('div',{class:'label'},'Can you test it?'),el('p',{style:'margin:.4rem 0'},precise?'Yes. '+x.t:'No. There is no pass or fail, so it fails silently.'))),el('div',{class:'row',style:'margin-top:.6rem'},tg));
+  }
+  draw();
+  const sharp=gradedSet({part:'m5.sharpen',label:'Check my rewrites',items:[
+    {title:'Sharpen: "Keep answers short."',col:true,options:['Keep answers very short and to the point.','Limit replies to 120 words and put the answer in the first sentence.','Be brief but thorough.'],correct:1,why:'It has a number and a position, so you can test it.'},
+    {title:'Sharpen: "Use a professional tone."',col:true,options:['Sound professional at all times.','Be formal yet friendly.','Write plain British English with no emoji or exclamation marks, and define jargon on first use.'],correct:2,why:'It names observable features, so you can check each one.'},
+    {title:'Sharpen: "Always be accurate."',col:true,options:['Always be accurate and double-check facts.','Cite the provided source and section for each claim. If none supports it, say "Not in the provided material."','Never make mistakes.'],correct:1,why:'It tells Claude exactly what to do when it is unsure, and it can be audited.'}
+  ]});
+  return el('div',null,
+    sub('A · Mechanism Matcher',el('p',{class:'small'},'Instructions for behavior, Knowledge for facts, Skills for procedures, scoped Memory for continuity. Connectors reach outside systems.'),match),
+    sub('B · Instruction Sharpener',tabs,view,el('p',{class:'small',style:'margin-top:1rem'},'Now choose the precise, testable rewrite.'),sharp));
+}
+
+/* ---------- LAB 6 ---------- */
+function lab6(){
+  const U=['Appropriate','Appropriate with review','Inappropriate'];
+  const scr=gradedSet({part:'m6.screen',label:'Check my screening',items:[
+    {title:'Brainstorm 30 names for an internal team offsite.',chips:['Reversibility: high','Consequence: minimal','Human element: low','Accountability: clear'],options:U,correct:0,why:'Easy to undo, with minimal consequence. Go ahead.'},
+    {title:'Draft a newsletter summary of a public policy change, to be sent to customers.',chips:['Reversibility: medium','Consequence: reputational','Human element: low','Accountability: you'],options:U,correct:1,why:'Claude can draft it, but you own every claim. Review before it ships.'},
+    {title:'Draft a performance-review summary from the manager\'s own notes.',chips:['Reversibility: medium','Consequence: affects a person\'s career','Human element: high','Accountability: manager'],options:U,correct:1,why:'Claude can help structure the notes, but people are affected. A human reviews for bias and fairness.'},
+    {title:'Let Claude decide which employees are made redundant, with no human decision.',chips:['Reversibility: none','Consequence: severe','Human element: high','Accountability: unclear'],options:U,correct:2,why:'Irreversible, with severe consequences, and it removes human accountability. Do not delegate.'},
+    {title:'Auto-reject job candidates with Claude\'s score and no human look.',chips:['Reversibility: low','Consequence: high','Human element: high','Accountability: unclear'],options:U,correct:2,why:'Bias and fairness risks, and no accountable human. Inappropriate as an automated decision.'}
+  ]});
+  const H=['Proceed normally','Incognito or limit Memory','Redact first','Hold: vet it first'];
+  const grd=gradedSet({part:'m6.guard',label:'Check my guardrails',items:[
+    {title:'Paste public product copy into a normal chat for polishing.',options:H,correct:0,why:'Public and low sensitivity, so no special handling is needed.'},
+    {title:'Discuss an unreleased internal strategy memo in a chat where Memory is on.',options:H,correct:1,why:'Match the handling to the sensitivity: Incognito or Memory controls stop it persisting.'},
+    {title:'Analyze a customer spreadsheet containing names and email addresses.',options:H,correct:2,why:'Redact the personal identifiers before it enters the feature, then analyze the trends.'},
+    {title:'Enable a third-party Skill from an unknown author that asks for broad file access.',options:H,correct:3,why:'A Skill is software. Evaluate its source and permissions before enabling it.'}
+  ]});
+  return el('div',null,
+    sub('A · Delegation Screener',el('p',{class:'small'},'Classify each use case with the four criteria: reversibility, consequence, human element and accountability.'),scr),
+    sub('B · Data Sensitivity Guardrail',el('p',{class:'small'},'Classify first. Then pick the handling that matches the sensitivity.'),grd));
+}
+
+/* ---------- LAB 7 ---------- */
+function lab7(){
+  const CH=['Specification','Context','Feature','Configuration'];
+  const PASS=['The prompt has role, context, task, constraints and format, all clear.','The session is fresh and holds what Claude needs.','The entry point and capability layer fit the task.','The standing configuration is precise and current.'];
+  const Z=[
+   {s:'Summaries come back in random lengths and layouts.',root:0,f:['The prompt names a task but gives no format, length or audience.'],
+    fix:['Add an explicit format and length, then promote it into a standing instruction.','Switch to a larger model tier.','Start a new chat every time.'],c:0,
+    why:'The cause is the specification. Iterate on the failed component, then capture the fix as an instruction so it persists.'},
+   {s:'Late in a long session, Claude contradicts decisions agreed earlier.',root:1,f:null,cf:'The chat is very long and early decisions are far back. The context has degraded.',
+    fix:['Rewrite the prompt with more constraints.','Summarize the decisions and continue in a fresh chat, or persist them in a Project.','Add the instruction "remember everything."'],c:1,
+    why:'Context is a budget. Restart, summarize or persist instead of working around drift.'},
+   {s:'You asked for current, multi-source market information but the answer is partial and dated.',root:2,cf:null,ff:'A standard chat was used for a task that needs current, multi-source information. The feature choice does not fit.',
+    fix:['Shorten the prompt.','Delete the earlier context.','Switch to the Research entry point.'],c:2,
+    why:'It is a feature mismatch. Match the entry point to the task, not the other way round.'},
+   {s:'Your standing rule "be professional" is applied inconsistently in every chat.',root:3,cfg:'The instruction is vague and has not been reviewed since it was written.',
+    fix:['Repeat the rule in capitals in every prompt.','Switch model tier.','Rewrite it as a precise, testable instruction and schedule a review.'],c:2,
+    why:'The configuration is the cause. Precise instructions change every conversation, and configurations need reviews.'}
+  ];
+  const stage=el('div'),sy=el('div',{class:'tabs'});
+  const sb=Z.map((z,i)=>{const b=el('button',{class:'btn sm',type:'button','aria-pressed':'false',onclick:()=>pick(i)},'Symptom '+(i+1));sy.append(b);return b;});
+  function evidence(z,k){
+    if(k<z.root)return PASS[k];
+    if(k===z.root)return z.f?z.f[0]:z.cf||z.ff||z.cfg;
+    return 'Not evaluated. Fix the first failing check before moving on.';
+  }
+  function pick(i){
+    sb.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+    const z=Z[i];let rev=0,found=false;
+    const list=el('div'),out=fbox(),fixBox=el('div');
+    const run=el('button',{class:'btn sm',type:'button',onclick:()=>{if(rev<4){rev++;draw();}}},'Run next check');
+    function draw(){
+      list.replaceChildren(...CH.map((c,k)=>{
+        if(k>=rev)return el('div',{class:'step skip'},el('b',null,(k+1)+'.'),el('span',null,c+' — not run yet'));
+        const cls=k<z.root?'pass':k===z.root?'fail':'skip';
+        const claim=!found?el('button',{class:'btn sm',type:'button',style:'margin-left:auto;flex:none',onclick:()=>claimRoot(k)},'Root cause'):null;
+        return el('div',{class:'step '+cls},el('b',null,(k+1)+'.'),el('span',null,el('strong',null,c+': '),(k<z.root?'✓ ':k===z.root?'✗ ':'')+evidence(z,k)),claim);
+      }));
+      run.disabled=rev>=4||found;
+    }
+    function claimRoot(k){
+      if(k===z.root){found=true;setFb(out,'ok',el('strong',null,'Root cause found: '+CH[k]+'. '),'Now promote the right fix.');showFix();draw();}
+      else if(k<z.root)setFb(out,'bad','The '+CH[k]+' check passed. Keep going in diagnostic order.');
+      else setFb(out,'bad','An earlier check already failed. Diagnose in order and fix the first failure.');
+    }
+    function showFix(){
+      const name=uid('fx'),fo=fbox();
+      fixBox.replaceChildren(el('h5',{style:'font-family:var(--display);margin:1rem 0 .5rem'},'Promote the fix'),
+        el('div',{class:'opts col'},z.fix.map((f,j)=>el('label',{class:'opt'},el('input',{type:'radio',name:name,value:j,onchange:()=>{
+          if(j===z.c){setFb(fo,'ok',el('strong',null,'✓ Fix promoted. '),z.why);setPart('m7.t'+i);}
+          else setFb(fo,'bad',el('strong',null,'✗ Not that one. '),'That treats the symptom or blames the tool. Re-read the root cause and choose the fix it points to.');
+        }}),el('span',null,f)))),fo);
+    }
+    stage.replaceChildren(el('div',{class:'scn'},el('div',{class:'label'},'Symptom'),el('p',{style:'margin:.3rem 0 0'},z.s)),list,el('div',{class:'row'},run),out,fixBox);
+    draw();
+  }
+  pick(0);
+  return el('div',null,el('p',{class:'small'},'Run the checks in order: specification, context, feature, configuration. Stop at the first failure and name it as the root cause. Fix all four symptoms.'),sy,stage);
+}
+const LABS=[lab1,lab2,lab3,lab4,lab5,lab6,lab7];
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+ {q:'Every Monday you write a status report for the same client, using the same brand guidelines and past reports. Nothing about that context changes. Where should the work live?',o:['A fresh one-off chat each week, pasting the guidelines in again','A Project that holds the guidelines and prior reports','The Research entry point','A single long chat that runs all year'],c:1,e:'Projects handle recurring work with stable context. A year-long chat would fill the context budget and drift.'},
+ {q:'Your prompt had a clear task and a clear format, but Claude\'s analysis of your pricing is generic and ignores your market. Which component most likely failed?',o:['Context','Role','Output format','Task'],c:0,e:'Claude cannot see what lives only in your head. A context gap, not a model limitation, is the most common cause of generic output.'},
+ {q:'Claude\'s market report includes a precise statistic with a polished citation you cannot find. The board reads it on Monday. What do you do first?',o:['Keep it, because it is cited','Ask Claude "are you sure?" and accept a yes','Treat it as unverified: check it against a real source or remove it','Round the figure so it looks less precise'],c:2,e:'Plausible is not verified. A fabricated specific reads as competent, and you own every claim you ship.'},
+ {q:'In a launch workflow, which step should stay with a human?',o:['Reformatting meeting notes into a tracker','Consolidating stakeholder emails into requirements','Computing budget figures with code execution','The final go/no-go sign-off on the launch commitment'],c:3,e:'It is hard to reverse, high stakes, and needs a named accountable person.'},
+ {q:'Your team wants Claude to run the same six-step compliance check, identically, every time. Which mechanism fits?',o:['A line in the standing instructions','A document added to Knowledge','A Skill','Memory'],c:2,e:'Skills define repeatable procedures. Instructions shape behavior, Knowledge holds facts and Memory carries continuity.'},
+ {q:'A colleague wants to enable a third-party Skill that requests broad file access. What is the best first move?',o:['Enable it and watch what happens','Evaluate its source and permissions first, as with any installed software','Enable it only in Incognito','Ask Claude to rate it'],c:1,e:'A Skill is software. Vet where it comes from and what it can access before enabling it.'},
+ {q:'A response disappoints you. Following the diagnostic order, what do you check first?',o:['Whether the standing configuration needs a review','Whether the chat has grown too long','Whether you picked the right feature','Whether your prompt specifies what you actually wanted'],c:3,e:'The order is specification, context, feature, configuration. Find the first failure and fix that.'}
+];
+
+function buildQuiz(){
+  const box=$('#quiz');box.replaceChildren();
+  QUIZ.forEach((x,i)=>{
+    const m=MODS[i],ans=state.quiz[i],name=uid('q');
+    const fb=fbox();
+    const opts=el('div',{class:'opts'},x.o.map((o,j)=>{
+      const inp=el('input',{type:'radio',name:name,value:j,onchange:()=>choose(j)});
+      return el('label',{class:'opt'},inp,el('span',null,o));
+    }));
+    function mark(j){
+      opts.querySelectorAll('label').forEach((lb,k)=>{const sp=lb.querySelector('span'),inp=lb.querySelector('input');
+        inp.disabled=true;inp.checked=(k===j);sp.classList.toggle('right',k===x.c);sp.classList.toggle('wrong',k===j&&j!==x.c);});
+      setFb(fb,j===x.c?'ok':'bad',el('strong',null,j===x.c?'✓ Correct. ':'✗ Not quite. '),(j===x.c?'':'Best answer: '+x.o[x.c]+'. ')+x.e);
+    }
+    function choose(j){if(state.quiz[i]!==null)return;state.quiz[i]=j;save();mark(j);sync();}
+    box.append(el('fieldset',{class:'q','data-theme':m.th,style:'margin:0;min-width:0'},
+      el('legend',{class:'vh'},'Question '+(i+1)),
+      el('div',{class:'label'},'M'+(i+1)+' · '+m.t),el('h3',null,x.q),opts,fb));
+    if(ans!==null)mark(ans);
+  });
+}
+
+/* ---------- build ---------- */
+let io=null;
+function observe(){
+  const els=document.querySelectorAll('.reveal:not(.in)');
+  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return;}
+  if(!io)io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.05,rootMargin:'0px 0px -5% 0px'});
+  els.forEach(e=>io.observe(e));
+}
+const ACC={b:'var(--b)',y:'var(--y)',r:'var(--r)'};
+function build(){
+  const idx=$('#index');idx.replaceChildren();
+  const mods=$('#modules');mods.replaceChildren();
+  MODS.forEach((m,i)=>{
+    const n=i+1,pad=String(n).padStart(2,'0');
+    idx.append(el('li',null,el('a',{class:'icard',href:'#module-'+n,style:'--ac:'+ACC[m.th]},el('span',{class:'n'},'MODULE '+pad),el('h3',null,m.t),el('span',{class:'badge','data-badge':n},'Not started'))));
+    if(i>0)mods.append(el('hr',{class:'rule'}));
+    mods.append(el('section',{class:'mod reveal',id:'module-'+n,'data-theme':m.th,'aria-labelledby':'mt-'+n},
+      el('div',{class:'mod-head'},el('div',{class:'mod-num','aria-hidden':'true'},pad),
+        el('div',null,el('div',{class:'label'},'Module '+n+' of 7'),el('h2',{id:'mt-'+n},m.t)),
+        el('button',{class:'btn',type:'button','data-toggle':n,'aria-pressed':'false',onclick:()=>{state.done[i]=state.done[i]?0:1;save();sync();}},'Mark Module Complete')),
+      el('div',{class:'mod-body'},
+        el('div',null,el('h3',null,'Core Principles'),el('ol',{class:'principles'},m.pr.map(p=>el('li',null,el('strong',null,p[0]),el('p',null,p[1]))))),
+        el('div',null,el('h3',null,'Interactive Lab'),labShell(i,LABS[i]())))));
+  });
+  const rb=$('#ref-body');rb.replaceChildren(...MODS.map((m,i)=>el('tr',null,el('td',null,'M'+(i+1)),el('td',null,el('strong',null,m.t+'. '),m.ref[0]),el('td',null,m.ref[1]))));
+  buildQuiz();sync();observe();
+}
+build();
+
+/* reset (two-step) */
+let rt=null;
+const rb=$('#reset'),rn=$('#reset-note');
+rb.addEventListener('click',()=>{
+  if(!rt){rb.textContent='Confirm: erase all progress';rn.textContent='Click again within 5 seconds to confirm.';
+    rt=setTimeout(()=>{rt=null;rb.textContent='Reset Progress';rn.textContent='Clears everything saved here.';},5000);return;}
+  clearTimeout(rt);rt=null;state=defaultState();save();build();
+  rb.textContent='Reset Progress';rn.textContent='Progress cleared.';
+  window.scrollTo({top:0});
+});
+$('#retake').addEventListener('click',()=>{state.quiz=[null,null,null,null,null,null,null];save();buildQuiz();sync();});
+</script>
+</body>
+</html>
